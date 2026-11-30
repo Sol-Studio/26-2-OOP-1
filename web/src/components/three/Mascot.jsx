@@ -146,10 +146,15 @@ export default function Mascot({ pestZones, bubble, onMessage, onPick }) {
     if (!still) s.phase += dt * (moving ? (fast ? 18 : 8) : 4);
     const swing = moving ? Math.sin(s.phase) * (fast ? 0.9 : 0.5) : 0;
     const alarm = s.arrived && s.alert != null;
-    const hop = alarm && !still ? Math.abs(Math.sin(s.phase * 1.6)) * 0.35 : moving ? Math.abs(Math.sin(s.phase)) * 0.05 : 0;
+    // 펄쩍 뛸 땐 다리까지 함께 떠오르고, 걸을 땐 발은 땅에 둔 채 몸만 살짝 들썩인다
+    const jump = alarm && !still ? Math.abs(Math.sin(s.phase * 1.6)) * 0.35 : 0;
+    const hop = jump || (moving ? Math.abs(Math.sin(s.phase)) * 0.05 : 0);
     p.body && (p.body.position.y = 0.62 + hop);
-    p.legL && (p.legL.rotation.x = swing);
-    p.legR && (p.legR.rotation.x = -swing);
+    if (p.legL && p.legR) {
+      p.legL.position.y = p.legR.position.y = 0.32 + jump;
+      p.legL.rotation.x = swing;
+      p.legR.rotation.x = -swing;
+    }
     if (p.armL && p.armR) {
       if (alarm) {
         p.armL.rotation.z = 2.4 + Math.sin(s.phase * 3) * 0.4;
